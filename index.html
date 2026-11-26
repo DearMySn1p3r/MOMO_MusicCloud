@@ -2650,7 +2650,7 @@ function deepAssign(t, src){
   if (!src || typeof src !== 'object') return;
   for (const k of Object.keys(src)){
     const v = src[k];
-    if (v && typeof v === 'object' && !Array.isArray(v)){ if (t[k] && typeof t[k] === 'object') deepAssign(t[k], v); else if (!(k in t)) t[k] = v; }
+    if (v && typeof v === 'object' && !Array.isArray(v)){ if (t[k] && typeof t[k] === 'object') deepAssign(t[k], v); else if (!(k in t) || t[k] === null) t[k] = v; }
     else if (!(k in t) || t[k] === null || v === null || typeof t[k] === typeof v) t[k] = v;
   }
 }
@@ -3209,7 +3209,7 @@ const vs = {
   res:'1920x1080', fps:30, template:'minimal', coverSrc:'cover', coverShape:'square', bgMode:'cover', bgDim:62, bgBlur:0, bgX:50, bgY:50, frame:(window.MMC && MMC.FRAME ? MMC.FRAME.base() : {style:'none'}),
   colors:{bg:CS.cover.bg, text:CS.cover.text, line:CS.cover.deco, accent:CS.cover.accent},
   labels:{tl:'Now Playing', tr:'Sync Rate', bl:'Audio Online · MMC-001', cap:'Artwork // MMC-001'}, font:'Paperlogy', titleSize:100, showTitle:true, sens:100, speed:100, lyricSize:100, lyricOffset:0, lyricPair:false, subSize:62,
-  fx:{spectrum:true, ring:true, eq:true, sync:false, particles:true, sparkle:true, orbit:false, reticle:false, globe:false, hud:true, spin:true, beat:true, glow:true, progress:true, brackets:false, vignette:true, grain:true, lyrics:true}, brk:{inset:100, len:100, w:100},
+  fx:{spectrum:true, ring:true, eq:true, sync:false, particles:true, sparkle:true, orbit:false, reticle:false, globe:false, hud:true, spin:true, beat:true, glow:true, progress:true, brackets:false, vignette:true, grain:true, lyrics:true}, brk:{inset:100, len:100, w:100}, _pre:null,
   off:Object.fromEntries(OBJ.map(([k]) => [k, {dx:0, dy:0}])),
   lockObj:true, grid:false, snap:true, pin:{}, rot:Object.fromEntries(OBJ.map(([k]) => [k, 0])),
   meta:{title:'', artist:'', album:'', year:''},
@@ -4326,7 +4326,13 @@ view.addEventListener('click', e => {
   const b = e.target.closest('[data-vset]'); if (!b) return;
   const wasScene = vs.template === 'scene';
   setV(b.dataset.vset, b.dataset.val);
-  if (b.dataset.vset === 'template' && wasScene && M.FRAME){ vs.frame = Object.assign(M.FRAME.defaults('none'), {text1: vs.frame.text1 || '', text2: vs.frame.text2 || ''}); vs.showTitle = true; }
+  if (b.dataset.vset === 'template' && wasScene && M.FRAME){
+    // leaving a concept: nothing of it stays — frame off, and background / effects / title go back to how they were
+    const pre = vs._pre || {fx: VDEF.fx, bgMode: VDEF.bgMode, bgDim: VDEF.bgDim, bgBlur: VDEF.bgBlur, showTitle: true, coverShape: VDEF.coverShape};
+    vs.frame = Object.assign(M.FRAME.defaults('none'), {text1: vs.frame.text1 || '', text2: vs.frame.text2 || ''});
+    const lyr = vs.fx.lyrics; Object.assign(vs.fx, JSON.parse(JSON.stringify(pre.fx || VDEF.fx))); vs.fx.lyrics = lyr;
+    vs.bgMode = pre.bgMode ?? VDEF.bgMode; vs.bgDim = pre.bgDim ?? VDEF.bgDim; vs.bgBlur = pre.bgBlur ?? VDEF.bgBlur; vs.showTitle = pre.showTitle !== false; vs._pre = null;
+  }
   if (b.dataset.vset === 'template') vs.coverShape = b.dataset.val === 'center' ? 'circle' : 'square';
   if (b.dataset.vset === 'template' || b.dataset.vset === 'res') OBJ.forEach(([k]) => vs.off[k] = {dx:0, dy:0});
   if (b.dataset.vset === 'coverSrc') refreshCover();
@@ -4360,6 +4366,8 @@ if (M.FRAME){
     const b = e.target.closest('[data-vconcept]'); if (!b) return;
     const k = b.dataset.vconcept, keep = {text1: vs.frame.text1 || '', text2: vs.frame.text2 || ''}, name = M.FRAME.CONCEPTS.find(c => c[0] === k)[1];
     if (M.EDITORS.video) M.EDITORS.video.checkpoint();
+    // remember the look before the first concept, so a normal template later gets it back untouched
+    if (vs.template !== 'scene') vs._pre = JSON.parse(JSON.stringify({fx: vs.fx, bgMode: vs.bgMode, bgDim: vs.bgDim, bgBlur: vs.bgBlur, showTitle: vs.showTitle, coverShape: vs.coverShape}));
     vs.template = 'scene'; vs.coverShape = 'square'; OBJ.forEach(([o]) => vs.off[o] = {dx:0, dy:0});
     ALLFX.forEach(f => { if (f in vs.fx) vs.fx[f] = CONCEPT_FX[k].includes(f); });
     vs.frame = Object.assign(M.FRAME.defaults(k), keep); vs.showTitle = !['live', 'archive'].includes(k);
