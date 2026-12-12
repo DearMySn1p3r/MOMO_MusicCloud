@@ -207,6 +207,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .range > .color:last-child{grid-column:2 / -1;height:30px}
 .selbox{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px 4px;margin-bottom:12px}
 .selbox[hidden]{display:none}
+.range[hidden]{display:none}
 .selbox-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:12px}
 .selbox-h small{font-size:10.5px;color:var(--faint)}
 .kbd-hint{font-size:10.5px;color:var(--faint);margin:-4px 0 12px}
@@ -265,6 +266,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .vwrap canvas{display:block;width:100%;height:100%;touch-action:none}
 .vwrap.move canvas{cursor:move}
 .vwrap.grabbing canvas{cursor:grabbing}
+.vwrap.bgmove canvas{cursor:grab}
+.vwrap.bgmove.grabbing canvas{cursor:grabbing}
+.vwrap.bgmove::after{content:"배경 이동 중 · 끌어서 옮기기 · 휠로 확대 · 더블클릭 맞춤";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 11px;border-radius:99px;background:rgba(12,12,16,.62);color:#fff;font-size:11px;font-weight:500;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px)}
 .vplayer{grid-template-columns:auto 1fr auto auto}
 .vol{display:flex;align-items:center;gap:6px;width:118px}
 .vol input[type=range]{flex:1;min-width:0}
@@ -906,7 +910,7 @@ kbd{font:inherit;font-size:10px;border:1px solid currentColor;border-radius:4px;
         <div class="stage">
           <div class="canvas-area">
             <div class="lockbar" role="group" aria-label="배치 도구">
-              <button class="lock" id="pLock"><svg class="i-lock" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><svg class="i-open" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5-.5"/></svg><span>오브젝트 잠금</span></button>
+              <button class="lock" id="pLock"><svg class="i-lock" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><svg class="i-open" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5-.5"/></svg><span>오브젝트 잠금</span></button><button class="lock" id="pBgMove" title="배경 사진을 끌어서 옮기고 휠로 확대 · 축소해요"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="m1.5 11 4-4 3 3 2-2 4 4"/><circle cx="11" cy="5.8" r="1.2"/></svg><span>배경 이동</span></button>
               <i class="lsep"></i>
               <button class="lock tgl" id="pGrid"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M6 2v12M10 2v12M2 6h12M2 10h12"/></svg><span>그리드</span></button>
               <button class="lock tgl" id="pSnap"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 2.5v5a5 5 0 0 0 10 0v-5"/><path d="M3 5h3M10 5h3"/></svg><span>자석 맞춤</span></button><i class="lsep"></i><span class="algrp" title="선택한 오브젝트 정렬"><button class="lock al" data-palign="left" title="왼쪽 정렬" aria-label="왼쪽 정렬"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2.5 2v12"/><rect x="4.5" y="4" width="8" height="3" rx=".8"/><rect x="4.5" y="9" width="5" height="3" rx=".8"/></svg></button><button class="lock al" data-palign="hcenter" title="가로 가운데" aria-label="가로 가운데"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 2v12"/><rect x="3" y="4" width="10" height="3" rx=".8"/><rect x="5" y="9" width="6" height="3" rx=".8"/></svg></button><button class="lock al" data-palign="right" title="오른쪽 정렬" aria-label="오른쪽 정렬"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M13.5 2v12"/><rect x="3.5" y="4" width="8" height="3" rx=".8"/><rect x="6.5" y="9" width="5" height="3" rx=".8"/></svg></button><button class="lock al" data-palign="top" title="위쪽 정렬" aria-label="위쪽 정렬"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 2.5h12"/><rect x="4" y="4.5" width="3" height="8" rx=".8"/><rect x="9" y="4.5" width="3" height="5" rx=".8"/></svg></button><button class="lock al" data-palign="vcenter" title="세로 가운데" aria-label="세로 가운데"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 8h12"/><rect x="4" y="3" width="3" height="10" rx=".8"/><rect x="9" y="5" width="3" height="6" rx=".8"/></svg></button><button class="lock al" data-palign="bottom" title="아래쪽 정렬" aria-label="아래쪽 정렬"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 13.5h12"/><rect x="4" y="3.5" width="3" height="8" rx=".8"/><rect x="9" y="6.5" width="3" height="5" rx=".8"/></svg></button></span>
@@ -1039,7 +1043,21 @@ kbd{font:inherit;font-size:10px;border:1px solid currentColor;border-radius:4px;
                 <div class="range"><span class="lbl">흐리게</span><input type="range" min="0" max="40" step="1" data-pbind="bgBlur"><output data-pout="bgBlur" data-fmt="int"></output></div>
                 <div class="range"><span class="lbl">가로 위치</span><input type="range" min="0" max="100" step="1" data-pbind="bgX"><output data-pout="bgX" data-fmt="pct"></output></div>
                 <div class="range"><span class="lbl">세로 위치</span><input type="range" min="0" max="100" step="1" data-pbind="bgY"><output data-pout="bgY" data-fmt="pct"></output></div>
-                <p class="note">"흐리게"는 커버 · 이미지 배경에 적용돼요. 위치는 사진이 화면보다 길 때 어디를 보여 줄지 정해요.</p><p class="note">"원본 그림"은 앨범 커버 페이지에 넣은 그림을 글씨 · 장식 없이 그대로 써요. 그림이 없으면 만든 커버가 나와요.</p>
+                <div class="range"><span class="lbl">확대</span><input type="range" min="100" max="400" step="1" data-pbind="bgScale"><output data-pout="bgScale" data-fmt="pct"></output></div>
+                <div class="inline-btns" style="margin:2px 0 6px"><button class="btn sm" id="pBgMoveBtn">영상에서 끌어서 옮기기</button><button class="btn sm" id="pBgFit">위치 · 확대 맞춤</button></div>
+                <p class="note">"흐리게"는 커버 · 이미지 배경에 적용돼요. 위 "배경 이동"을 켜면 사진을 끌어서 옮기고 휠로 확대 · 축소할 수 있어요.</p><p class="note">"원본 그림"은 앨범 커버 페이지에 넣은 그림을 글씨 · 장식 없이 그대로 써요. 그림이 없으면 만든 커버가 나와요.</p>
+              </div>
+              <div class="sec">
+                <div class="sec-h"><h3>글씨 받침</h3></div>
+                <div class="seg txt">
+                  <button data-pset="scrim" data-val="off">끄기</button>
+                  <button data-pset="scrim" data-val="bottom">아래 그라데이션</button>
+                  <button data-pset="scrim" data-val="text">글씨 뒤 그림자</button>
+                  <button data-pset="scrim" data-val="both">둘 다</button>
+                </div>
+                <div class="range" id="pScrimAmtRow"><span class="lbl">진하기</span><input type="range" min="10" max="100" step="1" data-pbind="scrimAmt"><output data-pout="scrimAmt" data-fmt="pct"></output></div>
+                <div class="range" id="pScrimHRow"><span class="lbl">높이</span><input type="range" min="20" max="90" step="1" data-pbind="scrimH"><output data-pout="scrimH" data-fmt="pct"></output></div>
+                <p class="note">배경을 밝게 해도 글씨가 잘 보이도록 아래쪽과 글씨 뒤만 살짝 어둡게 깔아요. 사진 · 영상 배경일 때만 나와요. 글씨가 어두운 색이면 밝게 깔려요.</p>
               </div>
               <div class="sec">
                 <div class="sec-h"><h3>커버 이미지</h3><button class="link" id="pRefreshCover">커버 다시 가져오기</button></div>
@@ -2803,7 +2821,7 @@ const CONCEPTS = [
   ['film', '필름 롤', '필름 띠 · 빛 번짐'],
   ['vhs', '홈비디오', 'REC · 타임코드'],
   ['glass', '글래스', '유리 창 · 흐린 배경'],
-  ['chrome', '크롬', '은빛 테두리 · 반짝임'],
+  ['chrome', '크롬', '펄 테두리 · 흐르는 빛'],
   ['live', '라이브', 'LIVE · 하단 자막바'],
   ['archive', '아카이브', '전시 라벨 · 재단선'],
   ['dream', '드림', '오로라 빛 · 별'],
@@ -2829,7 +2847,7 @@ const DEF = {
   film:    {color:'#17130f', fit:true,  fx:{grain:true, dust:true, leak:true, weave:true}},
   vhs:     {color:'#ffffff', fit:false, fx:{grain:true, chroma:true, tracking:true}},
   glass:   {color:'#ffffff', fit:true,  fx:{pulse:true}},
-  chrome:  {color:'#c9ceda', fit:false, fx:{pulse:true}},
+  chrome:  {color:'#e9e2ff', fit:false, fx:{pulse:true}},
   live:    {color:'#ffffff', fit:false, fx:{}},
   archive: {color:'#ffffff', fit:false, fx:{grain:true}},
   dream:   {color:'#ffc8ec', fit:false, fx:{pulse:true, leak:true}},
@@ -3007,20 +3025,29 @@ function apply(ctx, cv, W, H, F, info = {}){
       break;
     }
     case 'chrome': {
-      const m = 30 * u * z, rd = 34 * u * z, a = clock * .25;
-      const cx = W / 2, cy = H / 2, gx = Math.cos(a) * W * .6, gy = Math.sin(a) * H * .6;
-      const g = ctx.createLinearGradient(cx - gx, cy - gy, cx + gx, cy + gy); g.addColorStop(0, '#ffffff'); g.addColorStop(.22, C); g.addColorStop(.45, '#ffffff'); g.addColorStop(.62, shade(C, .55)); g.addColorStop(.8, '#f4f6fb'); g.addColorStop(1, shade(C, .75));
-      ctx.save(); ctx.shadowColor = `rgba(255,255,255,${.25 + glow * .6})`; ctx.shadowBlur = (8 + glow * 36) * u; ctx.strokeStyle = g; ctx.lineWidth = Math.max(2, 3.6 * u * z); rr(ctx, m, m, W - 2 * m, H - 2 * m, rd); ctx.stroke(); ctx.restore();
-      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = Math.max(1, u); rr(ctx, m + 2.4 * u * z, m + 2.4 * u * z, W - 2 * m - 4.8 * u * z, H - 2 * m - 4.8 * u * z, rd - 2 * u); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,.28)'; rr(ctx, m + 11 * u, m + 11 * u, W - 2 * m - 22 * u, H - 2 * m - 22 * u, Math.max(0, rd - 9 * u)); ctx.stroke();
-      // the chrome name plate sitting on the top edge
-      const fs = Math.max(10, 14 * u * z), lab = (F.text1 || artist || 'MOMO MUSIC').toUpperCase(), lw = tw(ctx, lab, `700 ${fs}px ${SANS}`, fs * .35) + fs * 2.6, lh = fs * 2;
-      const pg = ctx.createLinearGradient(0, m - lh / 2, 0, m + lh / 2); pg.addColorStop(0, '#ffffff'); pg.addColorStop(.48, C); pg.addColorStop(.52, shade(C, .78)); pg.addColorStop(1, '#ffffff');
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 10 * u; ctx.shadowOffsetY = 3 * u; ctx.fillStyle = pg; rr(ctx, W / 2 - lw / 2, m - lh / 2, lw, lh, lh / 2); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(1, u); rr(ctx, W / 2 - lw / 2, m - lh / 2, lw, lh, lh / 2); ctx.stroke();
-      txt(ctx, lab, W / 2 + fs * .17, m + fs * .36, `700 ${fs}px ${SANS}`, '#2a2a33', 'center', fs * .35);
-      // twinkling four-point glints on two corners
-      [[W - m - rd * .3, m + rd * .3, 0], [m + rd * .3, H - m - rd * .3, 1.7]].forEach(([x, y, ph]) => { const s = (13 + 7 * Math.sin(clock * 2.2 + ph) + glow * 10) * u; ctx.save(); ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 14 * u; ctx.fillStyle = '#ffffff'; star(ctx, x, y, s); ctx.restore(); });
+      // pearl rim: a quiet hairline with a soft iridescent light travelling around it
+      const m = 30 * u * z, rd = 34 * u * z, a = clock * .32, cx = W / 2, cy = H / 2;
+      const pearl = [C, '#ffd9ef', '#d6ccff', '#c7ecff', C];
+      const sweep = () => {
+        if (!ctx.createConicGradient){ const lg = ctx.createLinearGradient(cx + Math.cos(a) * W * .5, cy + Math.sin(a) * H * .5, cx - Math.cos(a) * W * .5, cy - Math.sin(a) * H * .5); lg.addColorStop(0, rgba(C, .95)); lg.addColorStop(.3, rgba('#d6ccff', .35)); lg.addColorStop(1, rgba(C, .08)); return lg; }
+        const g = ctx.createConicGradient(a, cx, cy), band = (o, w, k) => { g.addColorStop(o, rgba(pearl[0], 0)); pearl.forEach((c, i) => g.addColorStop(Math.min(1, o + w * (i + 1) / (pearl.length + 1)), rgba(c, k * (i === 2 ? 1 : .8)))); g.addColorStop(Math.min(1, o + w), rgba(pearl[4], 0)); };
+        band(0, .16, .95); band(.5, .12, .5); return g;
+      };
+      // base hairline
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 6 * u; ctx.strokeStyle = rgba(C, .4 + glow * .2); ctx.lineWidth = Math.max(1, 1.2 * u * z); rr(ctx, m, m, W - 2 * m, H - 2 * m, rd); ctx.stroke(); ctx.restore();
+      // travelling light + beat glow
+      ctx.save(); ctx.shadowColor = rgba(C, .55 + glow * .4); ctx.shadowBlur = (10 + glow * 30) * u; ctx.strokeStyle = sweep(); ctx.lineWidth = Math.max(1.5, 2.4 * u * z); rr(ctx, m, m, W - 2 * m, H - 2 * m, rd); ctx.stroke(); ctx.restore();
+      // faint inner echo
+      ctx.strokeStyle = rgba('#ffffff', .1); ctx.lineWidth = Math.max(1, u); rr(ctx, m + 9 * u, m + 9 * u, W - 2 * m - 18 * u, H - 2 * m - 18 * u, Math.max(0, rd - 8 * u)); ctx.stroke();
+      // frosted name plate on the top edge
+      const fs = Math.max(10, 13 * u * z), lab = (F.text1 || artist || 'MOMO MUSIC').toUpperCase(), lw = tw(ctx, lab, `600 ${fs}px ${SANS}`, fs * .4) + fs * 3.4, lh = fs * 2.1, px = W / 2 - lw / 2, py = m - lh / 2;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 4 * u; ctx.fillStyle = 'rgba(16,15,22,.55)'; rr(ctx, px, py, lw, lh, lh / 2); ctx.fill(); ctx.restore();
+      const pg = ctx.createLinearGradient(px, 0, px + lw, 0); pg.addColorStop(0, rgba(C, .25)); pg.addColorStop((Math.sin(clock * .8) + 1) / 2 * .8 + .1, rgba('#ffffff', .85)); pg.addColorStop(1, rgba(C, .25));
+      ctx.strokeStyle = pg; ctx.lineWidth = Math.max(1, u); rr(ctx, px, py, lw, lh, lh / 2); ctx.stroke();
+      ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(px + fs * 1.15, m, fs * .2 * (1 + glow * .5), 0, Math.PI * 2); ctx.fill();
+      txt(ctx, lab, W / 2 + fs * .45, m + fs * .36, `600 ${fs}px ${SANS}`, rgba(C, .95), 'center', fs * .4);
+      // two small soft glints that breathe with the beat
+      [[W - m - rd * .35, m + rd * .35, 0], [m + rd * .35, H - m - rd * .35, 1.7]].forEach(([x, y, ph]) => { const k = .5 + .5 * Math.sin(clock * 1.6 + ph), s = (6 + 4 * k + glow * 8) * u; ctx.save(); ctx.globalAlpha = .55 + .45 * k; ctx.shadowColor = rgba(C, .9); ctx.shadowBlur = 12 * u; ctx.fillStyle = rgba('#ffffff', .9); star(ctx, x, y, s); ctx.restore(); });
       break;
     }
     case 'live': {
@@ -5393,7 +5420,8 @@ function applyPreset(t, k){
 /* ---------- state ---------- */
 const ps = {
   mode:'files', gap:0, split:'artist-title', singleText:'', name:'',
-  preset:'side', bgMode:'coverBlur', bgDim:62, bgBlur:0, bgX:50, bgY:50, frame:(window.MMC && MMC.FRAME ? MMC.FRAME.base() : {style:'none'}),
+  preset:'side', bgMode:'coverBlur', bgDim:62, bgBlur:0, bgX:50, bgY:50, bgScale:100, frame:(window.MMC && MMC.FRAME ? MMC.FRAME.base() : {style:'none'}),
+  scrim:'both', scrimAmt:60, scrimH:55, bgMove:false,
   coverSrc:'cover', trackArt:true,
   colors:{bg:CS.cover.bg, text:'#f7f5f2', line:'#ffffff', accent:CS.cover.accent},
   font:'Paperlogy', weight:'700', tshadow:{on:true, color:'#000000', amt:40, blur:18, dist:3},
@@ -6070,6 +6098,28 @@ function fxFront(W, H, u, dt, now){
   if (X.grain) M.FXK.grain(ctx, W, H, u, .1 * XS.grain.amt / 100);
 }
 
+/* ---------- text backing: darkens only the bottom and the area right behind the words ---------- */
+const TEXT_KEYS = ['title', 'progress', 'next', 'list', 'ticker', 'tl', 'tr', 'count', 'clock'];
+let textBoxes = [];
+const lum = h => { const [r, g, b] = hexRgb(h); return (.2126 * r + .7152 * g + .0722 * b) / 255; };
+function scrim(W, H, u){
+  const md = ps.scrim; if (!md || md === 'off') return;
+  const k = (ps.scrimAmt ?? 60) / 100, C = ps.colors, light = lum(C.text) < .45;
+  const base = light ? mixHex(C.bg, '#ffffff', .8) : mixHex(C.bg, '#000000', .72);
+  if (md === 'bottom' || md === 'both'){
+    const h = H * (ps.scrimH ?? 55) / 100, y0 = H - h, g = ctx.createLinearGradient(0, y0, 0, H);
+    [[0, 0], [.2, .05], [.45, .2], [.7, .46], [1, .78]].forEach(([o, a]) => g.addColorStop(o, col(base, a * k)));
+    ctx.fillStyle = g; ctx.fillRect(0, y0, W, h);
+    if (ps.on.tl || ps.on.tr || ps.on.count || ps.on.clock){ const th = H * .2, g2 = ctx.createLinearGradient(0, 0, 0, th); g2.addColorStop(0, col(base, .4 * k)); g2.addColorStop(1, col(base, 0)); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, th); }
+  }
+  if ((md === 'text' || md === 'both') && textBoxes.length){
+    const pad = 34 * u, off = W * 4;
+    ctx.save(); ctx.shadowColor = col(base, Math.min(1, .5 * k + .06)); ctx.shadowBlur = 120 * u; ctx.shadowOffsetX = off; ctx.fillStyle = '#000'; ctx.beginPath();
+    textBoxes.forEach(b => { const x = b.x0 - pad * 1.6 - off, y = b.y0 - pad * .5, w = b.x1 - b.x0 + pad * 3.2, h = b.y1 - b.y0 + pad; if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(h / 2, w / 2)); else ctx.rect(x, y, w, h); });
+    ctx.fill(); ctx.restore();
+  }
+}
+
 /* ---------- frame ---------- */
 // solid background: the base colour with two soft, slowly drifting glows
 function colorBg(W, H, drift){
@@ -6109,7 +6159,7 @@ function frame(){
   const src0 = ps.bgMode === 'color' ? null : bgSrc(vis);
   if (src0){
     const dr = XS.bgZoom.drift / 100, pu = XS.bgZoom.pulse / 100;
-    const z = (ps.bgMode === 'coverBlur' ? 1.1 : 1) + (X.bgZoom ? .06 + Math.sin(clock * .05) * .025 * dr + bassS * .035 * pu : 0);
+    const z = ((ps.bgMode === 'coverBlur' ? 1.1 : 1) + (X.bgZoom ? .06 + Math.sin(clock * .05) * .025 * dr + bassS * .035 * pu : 0)) * (ps.bgScale || 100) / 100;
     const fx = ps.bgX + (X.bgZoom ? Math.sin(clock * .037) * 12 * dr : 0), fy = ps.bgY + (X.bgZoom ? Math.cos(clock * .029) * 10 * dr : 0);
     const src = src0, crossOk = ps.bgMode === 'coverBlur' || ps.bgMode === 'cover';
     const psrc = prevVis && fe < 1 && crossOk ? bgSrc(prevVis) : null;
@@ -6117,6 +6167,7 @@ function frame(){
     drawBg(src, W, H, z, fx, fy);
     ctx.globalAlpha = 1; ctx.filter = 'none';
     ctx.fillStyle = col(C.bg, ps.bgDim / 100); ctx.fillRect(0, 0, W, H);
+    scrim(W, H, u);
   } else colorBg(W, H, X.bgZoom ? XS.bgZoom.drift / 100 : .4);
   // shake
   ctx.save();
@@ -6143,6 +6194,7 @@ function frame(){
   obj('tr', L.tr.x, L.tr.y, () => oCornerText('tr', 'right'), true);
   obj('count', L.count.x, L.count.y, () => n ? oCount(n, TL.total, long) : null, true);
   obj('clock', L.clock.x, L.clock.y, () => oClock(g, TL.total, it), true);
+  textBoxes = TEXT_KEYS.filter(k => OB[k]).map(aabb).filter(Boolean);
   ctx.restore();
 
   fxFront(W, H, u, dt, now);
@@ -6186,6 +6238,60 @@ function hitObj(pt){
   }
   return null;
 }
+/* background picture: drag to move, wheel to zoom (when "배경 이동" is on) */
+let bgDrag = null, bgWheelT = null;
+function bgGeom(){
+  if (ps.bgMode === 'color') return null;
+  const src = bgSrc(curVis || {art: defArt, blur: defBlur}); if (!src) return null;
+  const W = cv.width, H = cv.height, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height; if (!sw || !sh) return null;
+  const sc = Math.max(W / sw, H / sh) * (ps.bgMode === 'coverBlur' ? 1.1 : 1) * (ps.bgScale || 100) / 100;
+  return {W, H, w: sw * sc, h: sh * sc};
+}
+const posOf = (free, off) => Math.abs(free) < .5 ? 50 : clamp(off / free * 100, 0, 100);
+const noBgMsg = () => toast('배경이 단색이에요 · 스타일 탭에서 사진 · 영상 배경을 고르면 옮길 수 있어요');
+cv.addEventListener('pointerdown', e => {
+  if (!ps.bgMove || recording) return;
+  e.stopImmediatePropagation();
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const g = bgGeom(); if (!g) return noBgMsg();
+  if (M.EDITORS.playlist) M.EDITORS.playlist.checkpoint();
+  const pt = cpt(e); bgDrag = {sx: pt.x, sy: pt.y, fx: ps.bgX, fy: ps.bgY, g};
+  cv.setPointerCapture(e.pointerId); $('#pWrap').classList.add('grabbing');
+});
+cv.addEventListener('pointermove', e => {
+  if (!bgDrag) return; e.stopImmediatePropagation();
+  const pt = cpt(e), g = bgDrag.g, fw = g.W - g.w, fh = g.H - g.h;
+  ps.bgX = Math.abs(fw) < .5 ? ps.bgX : clamp(bgDrag.fx + (pt.x - bgDrag.sx) * 100 / fw, 0, 100);
+  ps.bgY = Math.abs(fh) < .5 ? ps.bgY : clamp(bgDrag.fy + (pt.y - bgDrag.sy) * 100 / fh, 0, 100);
+  syncOuts();
+});
+const endBgDrag = e => { if (!bgDrag) return; if (e) e.stopImmediatePropagation(); bgDrag = null; $('#pWrap').classList.remove('grabbing'); syncOuts(); };
+cv.addEventListener('pointerup', endBgDrag); cv.addEventListener('pointercancel', endBgDrag);
+cv.addEventListener('wheel', e => {
+  if (!ps.bgMove || recording) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const g = bgGeom(); if (!g) return;
+  if (!bgWheelT && M.EDITORS.playlist) M.EDITORS.playlist.checkpoint();
+  clearTimeout(bgWheelT); bgWheelT = setTimeout(() => { bgWheelT = null; }, 450);
+  const pt = cpt(e), ox = (g.W - g.w) * ps.bgX / 100, oy = (g.H - g.h) * ps.bgY / 100;
+  const ux = (pt.x - ox) / g.w, uy = (pt.y - oy) / g.h, cur = ps.bgScale || 100;
+  const ns = clamp(cur * Math.exp(-e.deltaY * .0015), 100, 400), r = ns / cur, nw = g.w * r, nh = g.h * r;
+  ps.bgScale = Math.round(ns * 10) / 10;
+  ps.bgX = posOf(g.W - nw, pt.x - ux * nw); ps.bgY = posOf(g.H - nh, pt.y - uy * nh);
+  syncOuts();
+}, {passive: false});
+cv.addEventListener('dblclick', () => { if (!ps.bgMove || recording) return; if (M.EDITORS.playlist) M.EDITORS.playlist.checkpoint(); ps.bgX = 50; ps.bgY = 50; ps.bgScale = 100; syncOuts(); toast('배경을 화면에 꽉 차게 다시 맞췄어요'); });
+function setBgMove(on){
+  ps.bgMove = on;
+  if (on){ ps.lock = true; sel = null; hover = null; }
+  lockUI();
+  if (on){ if (ps.bgMode === 'color') noBgMsg(); else toast('배경을 끌어서 옮기고 휠로 확대 · 축소해요 · 더블클릭하면 꽉 차게 맞춰져요'); }
+  else toast('배경 이동을 껐어요');
+}
+$('#pBgMove').onclick = () => setBgMove(!ps.bgMove);
+$('#pBgMoveBtn').onclick = () => setBgMove(!ps.bgMove);
+$('#pBgFit').onclick = () => { if (M.EDITORS.playlist) M.EDITORS.playlist.checkpoint(); ps.bgX = 50; ps.bgY = 50; ps.bgScale = 100; syncUI(); toast('배경 위치와 확대를 처음으로 맞췄어요'); };
+
 cv.addEventListener('pointerdown', e => {
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   if (ps.lock || recording) return;
@@ -6243,9 +6349,12 @@ function lockUI(){
   const b = $('#pLock'); b.classList.toggle('unlocked', !ps.lock); b.querySelector('span').textContent = ps.lock ? '오브젝트 잠금' : '오브젝트 이동 중';
   $('#pGrid').classList.toggle('on', ps.grid); $('#pSnap').classList.toggle('on', ps.snap);
   if (ps.lock){ hover = null; $('#pWrap').classList.remove('move'); }
+  $('#pBgMove').classList.toggle('unlocked', !!ps.bgMove); $('#pBgMove').querySelector('span').textContent = ps.bgMove ? '배경 이동 중' : '배경 이동';
+  $('#pBgMoveBtn').textContent = ps.bgMove ? '끌어서 옮기기 끄기' : '영상에서 끌어서 옮기기';
+  $('#pWrap').classList.toggle('bgmove', !!ps.bgMove);
   selUI();
 }
-$('#pLock').onclick = () => { ps.lock = !ps.lock; lockUI(); toast(ps.lock ? '오브젝트를 잠갔어요' : '이제 오브젝트를 끌어서 옮기고 휠로 크기를 바꿀 수 있어요'); };
+$('#pLock').onclick = () => { ps.lock = !ps.lock; if (!ps.lock) ps.bgMove = false; lockUI(); toast(ps.lock ? '오브젝트를 잠갔어요' : '이제 오브젝트를 끌어서 옮기고 휠로 크기를 바꿀 수 있어요'); };
 $('#pGrid').onclick = () => { ps.grid = !ps.grid; lockUI(); };
 $('#pSnap').onclick = () => { ps.snap = !ps.snap; lockUI(); toast(ps.snap ? '자석 맞춤을 켰어요' : '자석 맞춤을 껐어요'); };
 
@@ -6460,6 +6569,7 @@ function syncUI(){
   $('#pDropCover').hidden = ps.coverSrc !== 'upload';
   $('#pDropBg').hidden = ps.bgMode !== 'image'; $('#pDropBgV').hidden = ps.bgMode !== 'video';
   $('#pTShadowBox').hidden = !ps.tshadow.on;
+  $('#pScrimAmtRow').hidden = ps.scrim === 'off'; $('#pScrimHRow').hidden = !(ps.scrim === 'bottom' || ps.scrim === 'both');
   $('#pModeNote').textContent = ps.mode === 'files' ? '곡 파일을 순서대로 이어서 재생해요. 타임스탬프는 곡 길이로 자동으로 만들어져요.' : '여러 곡이 이미 하나로 합쳐진 긴 음원일 때예요. 적은 타임스탬프 시간마다 아래 목록과 제목이 바뀌어요.';
   if (document.activeElement !== $('#pStampIn')) $('#pStampIn').value = ps.singleText;
   $('#pRes').value = ps.res; $('#pFps').value = String(ps.fps); $('#pQual').value = String(ps.qual);
@@ -6515,7 +6625,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- my playlist sets ---------- */
-const PSET_KEY = 'mmc-playlist-sets', PSKIP = new Set(['mode', 'gap', 'split', 'singleText', 'name', 'stampFmt', 'stampNum', 'stampSrc', 'res', 'fps', 'qual', 'lock', 'grid', 'snap']);
+const PSET_KEY = 'mmc-playlist-sets', PSKIP = new Set(['mode', 'gap', 'split', 'singleText', 'name', 'stampFmt', 'stampNum', 'stampSrc', 'res', 'fps', 'qual', 'lock', 'grid', 'snap', 'bgMove']);
 const pLoadSets = () => { const a = M.STORE.read(PSET_KEY); return Array.isArray(a) ? a : []; };
 const pStoreSets = a => { if (!M.STORE.write(PSET_KEY, a)) toast('이 브라우저에서는 저장이 막혀 있어요 · 파일로 내보내기를 써 주세요'); };
 const P_WORDS = [['tl', 'text'], ['tr', 'text'], ['next', 'label']]; // words you typed stay out of sets
@@ -6688,7 +6798,7 @@ setSize(false); fillFonts(); renderTrackList(); syncUI(); frame();
       if (!PRESETS[ps.preset]) ps.preset = 'side';
     }
     else if (saved.ps){ ['mode', 'gap', 'split', 'singleText', 'name', 'stampFmt', 'stampNum', 'res', 'fps', 'qual', 'coverSrc', 'trackArt', 'font', 'weight'].forEach(k => { if (k in saved.ps) ps[k] = saved.ps[k]; }); if (saved.ps.colors) M.deepAssign(ps.colors, saved.ps.colors); }
-    ps.lock = true;
+    ps.lock = true; ps.bgMove = false;
     for (const m of (saved.tracks || [])){
       const r = await S.get(m.id); if (!r) continue;
       try { tracks.push(await makeTrack(r.blob, m.name || r.name, m.id, m)); } catch(e){}
@@ -6698,9 +6808,9 @@ setSize(false); fillFonts(); renderTrackList(); syncUI(); frame();
   }
   setSize(false); fillFonts(); refreshDefault(); renderTrackList(); syncUI();
   M.autosave('mmc-pl-state', () => ({v: 3, ps, tracks: tracks.map(t => ({id: t.id, name: t.name, title: t.title, artist: t.artist, dur: t.dur}))}));
-  const TRANS = ['lock', 'grid', 'snap', 'res', 'fps', 'qual', 'singleText', 'mode'];
+  const TRANS = ['lock', 'grid', 'snap', 'res', 'fps', 'qual', 'singleText', 'mode', 'bgMove'];
   const ph = M.makeHistory(() => { const o = {}; Object.keys(ps).forEach(k => { if (!TRANS.includes(k)) o[k] = ps[k]; }); return o; },
-    d => { Object.keys(d).forEach(k => { ps[k] = d[k]; }); softCache = new WeakMap(); syncUI(); selUI(); }, () => !!drag || recording);
+    d => { Object.keys(d).forEach(k => { ps[k] = d[k]; }); softCache = new WeakMap(); syncUI(); selUI(); }, () => !!drag || !!bgDrag || recording);
   M.EDITORS.playlist = {
     undo: ph.undo, redo: ph.redo, checkpoint: ph.checkpoint,
     nudge(dx, dy){ if (ps.lock || !sel || ps.pin[sel]) return false; ps.o[sel].dx += dx * .001; ps.o[sel].dy += dy * .001 * cv.width / cv.height; syncOuts(); return true; },
