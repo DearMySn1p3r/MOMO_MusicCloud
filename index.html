@@ -3033,14 +3033,17 @@ function apply(ctx, cv, W, H, F, info = {}){
         const g = ctx.createConicGradient(a, cx, cy), band = (o, w, k) => { g.addColorStop(o, rgba(pearl[0], 0)); pearl.forEach((c, i) => g.addColorStop(Math.min(1, o + w * (i + 1) / (pearl.length + 1)), rgba(c, k * (i === 2 ? 1 : .8)))); g.addColorStop(Math.min(1, o + w), rgba(pearl[4], 0)); };
         band(0, .16, .95); band(.5, .12, .5); return g;
       };
+      const fs = Math.max(10, 13 * u * z), lab = (F.text1 || artist || 'MOMO MUSIC').toUpperCase(), lw = tw(ctx, lab, `600 ${fs}px ${SANS}`, fs * .4) + fs * 3.4, lh = fs * 2.1, px = W / 2 - lw / 2, py = m - lh / 2;
+      // keep the rim lines out of the name plate
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); { const g2 = 2 * u; if (ctx.roundRect) ctx.roundRect(px - g2, py - g2, lw + g2 * 2, lh + g2 * 2, lh / 2 + g2); else ctx.rect(px - g2, py - g2, lw + g2 * 2, lh + g2 * 2); } ctx.clip('evenodd');
       // base hairline
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 6 * u; ctx.strokeStyle = rgba(C, .4 + glow * .2); ctx.lineWidth = Math.max(1, 1.2 * u * z); rr(ctx, m, m, W - 2 * m, H - 2 * m, rd); ctx.stroke(); ctx.restore();
       // travelling light + beat glow
       ctx.save(); ctx.shadowColor = rgba(C, .55 + glow * .4); ctx.shadowBlur = (10 + glow * 30) * u; ctx.strokeStyle = sweep(); ctx.lineWidth = Math.max(1.5, 2.4 * u * z); rr(ctx, m, m, W - 2 * m, H - 2 * m, rd); ctx.stroke(); ctx.restore();
       // faint inner echo
       ctx.strokeStyle = rgba('#ffffff', .1); ctx.lineWidth = Math.max(1, u); rr(ctx, m + 9 * u, m + 9 * u, W - 2 * m - 18 * u, H - 2 * m - 18 * u, Math.max(0, rd - 8 * u)); ctx.stroke();
+      ctx.restore();
       // frosted name plate on the top edge
-      const fs = Math.max(10, 13 * u * z), lab = (F.text1 || artist || 'MOMO MUSIC').toUpperCase(), lw = tw(ctx, lab, `600 ${fs}px ${SANS}`, fs * .4) + fs * 3.4, lh = fs * 2.1, px = W / 2 - lw / 2, py = m - lh / 2;
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 4 * u; ctx.fillStyle = 'rgba(16,15,22,.55)'; rr(ctx, px, py, lw, lh, lh / 2); ctx.fill(); ctx.restore();
       const pg = ctx.createLinearGradient(px, 0, px + lw, 0); pg.addColorStop(0, rgba(C, .25)); pg.addColorStop((Math.sin(clock * .8) + 1) / 2 * .8 + .1, rgba('#ffffff', .85)); pg.addColorStop(1, rgba(C, .25));
       ctx.strokeStyle = pg; ctx.lineWidth = Math.max(1, u); rr(ctx, px, py, lw, lh, lh / 2); ctx.stroke();
